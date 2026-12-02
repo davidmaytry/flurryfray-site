@@ -2,6 +2,11 @@
 
     python tools/build_presskit.py
 
+SS-1023: the live presskit.zip is no longer built here - it is a copy of the
+outreach kit (Outreach/trailer_v6_2026-12/.../Flurry_Fray_Press_Kit.zip: 15
+Steam screenshots, release and demo dates). Running this script replaces it
+with the older 7-screenshot kit; copy the outreach zip back instead.
+
 Studio name, website and contact come from js/config.js (the one place they
 live), so after changing them there, rerun this script. Sources are only read.
 """

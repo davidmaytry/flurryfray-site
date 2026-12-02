@@ -1,11 +1,12 @@
 """Copy and optimise the site's images and clips from the game's Steam material.
 
 Sources are only read, never changed:
-  C:/Projects/Godot/Snowfolk/_context/steam/description/  (clips, screenshots)
+  C:/Projects/Godot/Snowfolk/_context/steam/description/  (clips)
   D:/Important/Games/FlurryFray/Steam/Result_v1/png/      (owner's Steam art)
+  D:/Important/Games/FlurryFray/Outreach/.../Flurry_Fray_Press_Kit/screenshots/  (gallery)
 
-    python tools/build_assets.py                  # everything
-    python tools/build_assets.py loot house_a1_v4 # only these clips / shots
+    python tools/build_assets.py                     # everything
+    python tools/build_assets.py loot 01_shovel_backstab  # only these clips / shots
 
 Needs Pillow (with webp) and ffmpeg on PATH. Rerun after the Steam art changes.
 """
@@ -28,13 +29,17 @@ VID = ROOT / "video"
 # the page keeps the SS-532 dusk take, while media/split.mp4 is now the daylight
 # re-shoot (SS-570). loot is the 29.10 re-shoot with the new flamethrower fire.
 CLIPS = ["volley", "fire", "snowman", "tree", "loot"]
-# Gallery, in display order. SS-535: the _v3 shots have the cocoa house in
-# frame (SS-525/529), plus the new "house" shot (the trip for cocoa). The older
-# _v2 / original shots stay in screenshots/. Eight, two even rows of four:
-# split left the gallery for house - splitscreen has its own feature loop.
-# SS-612: house_a1_v4 - the kid brings a shovel, not a snowblower (SS-598).
-SHOTS = ["cozy_a1_v3", "dusk_fight_a1_v3", "dusk_tree_a1_v3", "fight_a1_v3",
-         "build_a1_v3", "house_a1_v4", "field_3_a1_v3", "field_fire_a1_v3"]
+# Gallery, in display order. SS-1023: the Steam screenshots (new snow look),
+# 12 of the 15 in Steam order - the grid stays even at 4, 3 and 2 columns.
+# Left out as near repeats: 02 (same crowd and camera as 01), 12 (same snow-block
+# wall and flamethrower as 07), 13 (reads poorly as a thumbnail; 14 is the same spot).
+# Site names drop the "flurry_fray_" prefix: img/shots/01_shovel_backstab.webp.
+SHOT_SRC = Path("D:/Important/Games/FlurryFray/Outreach/trailer_v6_2026-12/"
+                "для_диска/Flurry_Fray_Press_Kit/screenshots")
+SHOTS = ["01_shovel_backstab", "03_molotov_snowman", "04_theft_toy_knocked",
+         "05_cocoa_for_toy", "06_two_roads_tree_or_fire", "07_block_wall_flamethrower",
+         "08_blower_buries_fire", "09_fire_buried_blues_frozen", "10_fuel_fire_and_blower",
+         "11_splitscreen_4", "14_ice_bomb", "15_customization"]
 
 
 def webp(im, path, width=None, q=82):
@@ -55,8 +60,8 @@ def main(only=()):
     for name in SHOTS:
         if only and name not in only:
             continue
-        im = Image.open(DESC / "screenshots" / f"{name}.png").convert("RGB")
-        webp(im, IMG / "shots" / f"{name}.webp", 1920, 84)
+        im = Image.open(SHOT_SRC / f"flurry_fray_{name}.png").convert("RGB")
+        webp(im, IMG / "shots" / f"{name}.webp", 1920, 85)
         webp(im, IMG / "shots" / f"{name}-640.webp", 640, 78)
 
     VID.mkdir(exist_ok=True)
