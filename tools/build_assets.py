@@ -1,7 +1,7 @@
 """Copy and optimise the site's images and clips from the game's Steam material.
 
 Sources are only read, never changed:
-  C:/Projects/Godot/Snowfolk/_context/steam/description/  (clips)
+  D:/Important/Games/FlurryFray/Steam/Result_v3/mp4/     (clips, SS-1024)
   D:/Important/Games/FlurryFray/Steam/Result_v1/png/      (owner's Steam art)
   D:/Important/Games/FlurryFray/Outreach/.../Flurry_Fray_Press_Kit/screenshots/  (gallery)
 
@@ -16,19 +16,27 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-DESC = Path("C:/Projects/Godot/Snowfolk/_context/steam/description")
 # SS-612: the art folder was renamed Result -> Result_v1 (Result_v2 holds clips and shots).
 STEAM = Path("D:/Important/Games/FlurryFray/Steam/Result_v1/png")
 
 IMG = ROOT / "img"
 VID = ROOT / "video"
 
-# Feature loops (and the big warming loop). Order does not matter here.
-# SS-523: the page now shows video/warming_dusk.* (shot separately at dusk);
-# SS-612: "warming" (the old daylight loop) is off the list, and so is "split":
-# the page keeps the SS-532 dusk take, while media/split.mp4 is now the daylight
-# re-shoot (SS-570). loot is the 29.10 re-shoot with the new flamethrower fire.
-CLIPS = ["volley", "fire", "snowman", "tree", "loot"]
+# Feature loops (and the big intro loop): site name -> Steam v3 story clip.
+# SS-1024: all loops are the Steam v3 stories (19.11, current snow and shaders),
+# re-encoded here; the older takes (warming_dusk, volley, fire, snowman, tree,
+# loot, split) are gone. 08_trap_chain is not used: seven slots, eight stories.
+# No clip may show the snow cannon.
+LOOPS = Path("D:/Important/Games/FlurryFray/Steam/Result_v3/mp4")
+CLIPS = {
+    "tree_theft_cocoa": "04_tree_theft_cocoa",   # intro, big
+    "volley_backstab": "03_volley_backstab",
+    "blower_freeze": "02_blower_freeze",
+    "snowman_molotov": "01_snowman_molotov",
+    "star_clutch": "06_star_clutch",
+    "airdrop_rush": "07_airdrop_rush",
+    "split4_fire": "05_split4_fire",
+}
 # Gallery, in display order. SS-1023: the Steam screenshots (new snow look),
 # 12 of the 15 in Steam order - the grid stays even at 4, 3 and 2 columns.
 # Left out as near repeats: 02 (same crowd and camera as 01), 12 (same snow-block
@@ -65,16 +73,26 @@ def main(only=()):
         webp(im, IMG / "shots" / f"{name}-640.webp", 640, 78)
 
     VID.mkdir(exist_ok=True)
-    for name in CLIPS:
+    for name, src_name in CLIPS.items():
         if only and name not in only:
             continue
-        src = DESC / "media" / f"{name}.mp4"
-        # Same picture, no audio track, moov atom first so it starts at once.
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-c", "copy",
-                        "-an", "-map_metadata", "-1", "-movflags", "+faststart",
+        src = LOOPS / f"{src_name}.mp4"
+        # The Steam clips are full range; the web gets limited range BT.709,
+        # no audio, moov atom first so it starts at once.
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-an",
+                        "-map_metadata", "-1",
+                        "-vf", "scale=in_range=pc:out_range=tv,format=yuv420p,setsar=1",
+                        "-c:v", "libx264", "-preset", "slow", "-crf", "25",
+                        "-profile:v", "high", "-color_range", "tv",
+                        "-color_primaries", "bt709", "-color_trc", "bt709",
+                        "-colorspace", "bt709", "-movflags", "+faststart",
                         str(VID / f"{name}.mp4")], check=True)
-        still = Image.open(DESC / "media" / f"{name}.png").convert("RGB")
-        webp(still, VID / f"{name}.webp", 1170, 76)
+        # Poster: the clip's first frame, so nothing jumps when it starts.
+        png = VID / f"{name}.poster.png"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(VID / f"{name}.mp4"),
+                        "-frames:v", "1", str(png)], check=True)
+        webp(Image.open(png).convert("RGB"), VID / f"{name}.webp", 1170, 76)
+        png.unlink()
 
     print("done")
 

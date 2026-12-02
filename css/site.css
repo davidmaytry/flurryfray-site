@@ -214,7 +214,7 @@ strong { font-weight: 900; }
   box-shadow: var(--shadow);
   background: var(--frost);
 }
-.loop--big { max-width: 1060px; aspect-ratio: 1170 / 476; }
+.loop--big { max-width: 1060px; aspect-ratio: 1170 / 488; }
 .loop video { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .lead {
   max-width: 760px; margin: var(--block-gap) auto 0;
