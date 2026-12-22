@@ -24,6 +24,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 # SS-612: the art folder was renamed Result -> Result_v1 (Result_v2 holds clips and shots).
 STEAM = Path("D:/Important/Games/FlurryFray/Steam/Result_v1/png")
+LOGO = Path("D:/Important/Games/FlurryFray/Steam/Result_v2/flurry_fray_logo_cold.png")   # cold rim, no pink light
 
 IMG = ROOT / "img"
 VID = ROOT / "video"
@@ -152,7 +153,7 @@ def key_art():
     left = round(w * 0.45) - cw // 2
     webp(hero.crop((left, 0, left + cw, h)), IMG / "hero-mobile.webp", 900, 80)
 
-    logo = Image.open(STEAM / "library_logo.png").convert("RGBA")
+    logo = Image.open(LOGO).convert("RGBA")
     webp(logo, IMG / "logo.webp", 900, 88)
 
     # Open Graph / Twitter card: 1200x630 from the main capsule.

@@ -3,16 +3,16 @@
     "file": "thrower.webp",
     "frames": 20,
     "cols": 10,
-    "fw": 766,
+    "fw": 762,
     "fh": 1024,
     "anchor": [
-      0.56527,
+      0.56824,
       0.875
     ],
     "facing": "right",
-    "height": 0.81543,
+    "height": 0.81934,
     "hand": [
-      0.50183,
+      0.50446,
       0.58418
     ],
     "release": 12
@@ -28,7 +28,7 @@
       0.875
     ],
     "facing": "left",
-    "height": 0.81543,
+    "height": 0.81934,
     "face": [
       0.17556,
       0.39795
@@ -46,7 +46,7 @@
       0.875
     ],
     "facing": "left",
-    "height": 0.81543
+    "height": 0.81934
   },
   "snowball": {
     "file": "snowball.webp",

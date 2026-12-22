@@ -18,14 +18,14 @@ from pathlib import Path
 
 from PIL import Image
 
-from build_assets import SHOTS, STEAM
+from build_assets import LOGO, SHOTS, STEAM
 
 ROOT = Path(__file__).resolve().parent.parent
 KIT = "Flurry_Fray_Press_Kit"
-DATE = (2026, 12, 21, 0, 0, 0)
+DATE = (2026, 12, 22, 0, 0, 0)
 
 FILES = {
-    "logo/flurry_fray_logo.png": "library_logo.png",
+    "logo/flurry_fray_logo.png": LOGO,
     "logo/flurry_fray_icon_512.png": "shortcut_icon_512x512.png",
     "capsules/header_capsule_920x430.png": "header_capsule_920x430.png",
     "capsules/main_capsule_1232x706.png": "main_capsule_1232x706.png",
