@@ -1,12 +1,12 @@
 """Copy and optimise the site's images and clips from the game's Steam material.
 
 Sources are only read, never changed:
-  D:/Important/Games/FlurryFray/Steam/Result_v3/mp4/          (intro and splitscreen clips, SS-1024)
+  D:/AgentsTemp/Snowfolk/steam_v7/                            (all clips and gallery 04, 11, 13a with the ice score bar)
   D:/Important/Games/FlurryFray/Steam/Result_v3/screenshots/  (gallery 01-07, SS-1101)
-  D:/AgentsTemp/Snowfolk/screenshots_new/                     (gallery 11-13, SS-1137)
+  D:/AgentsTemp/Snowfolk/screenshots_new/                     (gallery 12, SS-1137)
   D:/Important/Games/FlurryFray/Steam/Result_v1/png/          (owner's Steam art)
 Card clips (SS-1133) come from the game's worktrees while those exist and are
-kept in D:/AgentsTemp/Snowfolk/steam_v6/mp4_nofade/ (see clip_source).
+kept in D:/AgentsTemp/Snowfolk/steam_v7/mp4_nofade/ (see clip_source).
 
     python tools/build_assets.py                     # everything
     python tools/build_assets.py stolen_snowman blower_panic   # only these clips / shots
@@ -31,10 +31,10 @@ VID = ROOT / "video"
 # Loops: site name -> source clip. SS-1136: the cards are the Steam v6 stories;
 # the intro (tree_theft_cocoa) and split4_fire stay from Steam v3.
 # No clip may show the snow cannon.
-LOOPS = Path("D:/Important/Games/FlurryFray/Steam/Result_v3/mp4")
+V7 = Path("D:/AgentsTemp/Snowfolk/steam_v7/mp4_nofade")
 CLIPS = {
-    "tree_theft_cocoa": LOOPS / "04_tree_theft_cocoa.mp4",   # intro, big
-    "split4_fire": LOOPS / "05_split4_fire.mp4",
+    "tree_theft_cocoa": V7 / "04_tree_theft_cocoa.mp4",   # intro, big
+    "split4_fire": V7 / "05_split4_fire.mp4",
 }
 # Card clips, site name -> take name. The site loops the takes WITHOUT the dark
 # edges: the "_fade" versions in steam_v6/mp4_steam are for the Steam page only.
@@ -45,22 +45,23 @@ V6 = {
     "blower_panic": "03_blower_panic",
     "wild_snowman": "05_wild_snowman",
 }
-V6_DIR = Path("D:/AgentsTemp/Snowfolk/steam_v6")
+V6_DIR = Path("D:/AgentsTemp/Snowfolk/steam_v7")   # reshot with the ice score bar
 WORKTREES = Path("C:/Projects/Godot/Snowfolk/.claude/worktrees")
 
 # Gallery: site name -> source, in display order. SS-1136: ten shots, the first
 # two are shown large, so the grid stays even at 4 and at 2 columns.
 SHOTS_V5 = Path("D:/Important/Games/FlurryFray/Steam/Result_v3/screenshots")
+SHOTS_V7 = Path("D:/AgentsTemp/Snowfolk/steam_v7/screenshots")
 SHOTS_NEW = Path("D:/AgentsTemp/Snowfolk/screenshots_new")
 SHOTS = {
     "01_thief": SHOTS_V5 / "01_thief.png",
     "02_shovel": SHOTS_V5 / "02_shovel.png",
     "03_burning": SHOTS_V5 / "03_burning.png",
-    "04_siege": SHOTS_V5 / "04_siege.png",
+    "04_siege": SHOTS_V7 / "04_siege.png",
     "05_lineup": SHOTS_V5 / "05_lineup.png",
-    "11_split4": SHOTS_NEW / "11_split4.png",
+    "11_split4": SHOTS_V7 / "11_split4.png",
     "12_wild_snowman": SHOTS_NEW / "12_wild_snowman.png",
-    "13_gift_glove": SHOTS_NEW / "13a_gift_glove.png",
+    "13_gift_glove": SHOTS_V7 / "13a_gift_glove.png",
     "06_cozy": SHOTS_V5 / "06_cozy.png",      # the truce and its end stay side by side
     "07_brawl": SHOTS_V5 / "07_brawl.png",
 }
