@@ -66,8 +66,7 @@ snowmen, set traps and use equipment ranging from shovels to flamethrowers.
 
 ABOUT THE TEAM
 
-Flurry Fray is made by a two-person indie team. The developer handles
-programming, and his girlfriend creates the 3D models and animations.
+Flurry Fray is made by davidmaytry, a two-person indie studio.
 
 LINKS AND CONTACT
 
