@@ -1,15 +1,21 @@
 """Copy and optimise the site's images and clips from the game's Steam material.
 
 Sources are only read, never changed:
-  D:/Important/Games/FlurryFray/Steam/Result_v3/mp4/     (clips, SS-1024)
-  D:/Important/Games/FlurryFray/Steam/Result_v1/png/      (owner's Steam art)
-  D:/Important/Games/FlurryFray/Outreach/.../Flurry_Fray_Press_Kit/screenshots/  (gallery)
+  D:/Important/Games/FlurryFray/Steam/Result_v3/mp4/          (intro and splitscreen clips, SS-1024)
+  D:/Important/Games/FlurryFray/Steam/Result_v3/screenshots/  (gallery 01-07, SS-1101)
+  D:/AgentsTemp/Snowfolk/screenshots_new/                     (gallery 11-13, SS-1137)
+  D:/Important/Games/FlurryFray/Steam/Result_v1/png/          (owner's Steam art)
+Card clips (SS-1133) come from the game's worktrees while those exist and are
+kept in D:/AgentsTemp/Snowfolk/steam_v6/mp4_nofade/ (see clip_source).
 
     python tools/build_assets.py                     # everything
-    python tools/build_assets.py loot 01_shovel_backstab  # only these clips / shots
+    python tools/build_assets.py stolen_snowman blower_panic   # only these clips / shots
 
+A clip was re-shot: run the second line with its name, nothing else to edit.
 Needs Pillow (with webp) and ffmpeg on PATH. Rerun after the Steam art changes.
 """
+import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -22,32 +28,70 @@ STEAM = Path("D:/Important/Games/FlurryFray/Steam/Result_v1/png")
 IMG = ROOT / "img"
 VID = ROOT / "video"
 
-# Feature loops (and the big intro loop): site name -> Steam v3 story clip.
-# SS-1024: all loops are the Steam v3 stories (19.11, current snow and shaders),
-# re-encoded here; the older takes (warming_dusk, volley, fire, snowman, tree,
-# loot, split) are gone. 08_trap_chain is not used: seven slots, eight stories.
+# Loops: site name -> source clip. SS-1136: the cards are the Steam v6 stories;
+# the intro (tree_theft_cocoa) and split4_fire stay from Steam v3.
 # No clip may show the snow cannon.
 LOOPS = Path("D:/Important/Games/FlurryFray/Steam/Result_v3/mp4")
 CLIPS = {
-    "tree_theft_cocoa": "04_tree_theft_cocoa",   # intro, big
-    "volley_backstab": "03_volley_backstab",
-    "blower_freeze": "02_blower_freeze",
-    "snowman_molotov": "01_snowman_molotov",
-    "star_clutch": "06_star_clutch",
-    "airdrop_rush": "07_airdrop_rush",
-    "split4_fire": "05_split4_fire",
+    "tree_theft_cocoa": LOOPS / "04_tree_theft_cocoa.mp4",   # intro, big
+    "split4_fire": LOOPS / "05_split4_fire.mp4",
 }
-# Gallery, in display order. SS-1023: the Steam screenshots (new snow look),
-# 12 of the 15 in Steam order - the grid stays even at 4, 3 and 2 columns.
-# Left out as near repeats: 02 (same crowd and camera as 01), 12 (same snow-block
-# wall and flamethrower as 07), 13 (reads poorly as a thumbnail; 14 is the same spot).
-# Site names drop the "flurry_fray_" prefix: img/shots/01_shovel_backstab.webp.
-SHOT_SRC = Path("D:/Important/Games/FlurryFray/Outreach/trailer_v6_2026-12/"
-                "для_диска/Flurry_Fray_Press_Kit/screenshots")
-SHOTS = ["01_shovel_backstab", "03_molotov_snowman", "04_theft_toy_knocked",
-         "05_cocoa_for_toy", "06_two_roads_tree_or_fire", "07_block_wall_flamethrower",
-         "08_blower_buries_fire", "09_fire_buried_blues_frozen", "10_fuel_fire_and_blower",
-         "11_splitscreen_4", "14_ice_bomb", "15_customization"]
+# Card clips, site name -> take name. The site loops the takes WITHOUT the dark
+# edges: the "_fade" versions in steam_v6/mp4_steam are for the Steam page only.
+V6 = {
+    "stolen_snowman": "04_stolen_snowman",
+    "flamethrower_chase": "01_flamethrower_chase",
+    "star_hijack": "02_star_hijack",
+    "blower_panic": "03_blower_panic",
+    "wild_snowman": "05_wild_snowman",
+}
+V6_DIR = Path("D:/AgentsTemp/Snowfolk/steam_v6")
+WORKTREES = Path("C:/Projects/Godot/Snowfolk/.claude/worktrees")
+
+# Gallery: site name -> source, in display order. SS-1136: ten shots, the first
+# two are shown large, so the grid stays even at 4 and at 2 columns.
+SHOTS_V5 = Path("D:/Important/Games/FlurryFray/Steam/Result_v3/screenshots")
+SHOTS_NEW = Path("D:/AgentsTemp/Snowfolk/screenshots_new")
+SHOTS = {
+    "01_thief": SHOTS_V5 / "01_thief.png",
+    "02_shovel": SHOTS_V5 / "02_shovel.png",
+    "03_burning": SHOTS_V5 / "03_burning.png",
+    "04_siege": SHOTS_V5 / "04_siege.png",
+    "05_lineup": SHOTS_V5 / "05_lineup.png",
+    "11_split4": SHOTS_NEW / "11_split4.png",
+    "12_wild_snowman": SHOTS_NEW / "12_wild_snowman.png",
+    "13_gift_glove": SHOTS_NEW / "13a_gift_glove.png",
+    "06_cozy": SHOTS_V5 / "06_cozy.png",      # the truce and its end stay side by side
+    "07_brawl": SHOTS_V5 / "07_brawl.png",
+}
+
+
+def clip_source(take):
+    """The newest take without the fade; a worktree take is kept in V6_DIR."""
+    kept = V6_DIR / "mp4_nofade" / f"{take}.mp4"
+    fresh = sorted(WORKTREES.glob(f"*/artifacts/steam_v6/mp4/{take}.mp4"),
+                   key=lambda p: p.stat().st_mtime)
+    if fresh and (not kept.exists() or fresh[-1].stat().st_mtime > kept.stat().st_mtime + 1):
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(fresh[-1], kept)
+        print(f"{take}: new take from {fresh[-1]}")
+    if not kept.exists():
+        raise SystemExit(f"{take}: no take without the fade; put one at {kept}")
+    steam = V6_DIR / "mp4_steam" / f"{take}_fade.mp4"
+    if steam.exists() and not same_take(kept, steam):
+        print(f"WARNING {take}: {steam} shows another take, "
+              f"put the matching clip without the fade at {kept}")
+    return kept
+
+
+def same_take(plain, faded):
+    """Compare the middle of the frame, which the dark edges do not touch."""
+    log = subprocess.run(["ffmpeg", "-v", "info", "-i", str(plain), "-i", str(faded), "-lavfi",
+                          "[0]scale=in_range=pc:out_range=tv,crop=900:300[a];"
+                          "[1]crop=900:300[b];[a][b]psnr", "-f", "null", "-"],
+                         capture_output=True, text=True).stderr
+    m = re.search(r"min:([\d.]+|inf)", log)
+    return bool(m) and float(m.group(1)) > 35
 
 
 def webp(im, path, width=None, q=82):
@@ -60,23 +104,23 @@ def webp(im, path, width=None, q=82):
 
 def main(only=()):
     if only:
-        unknown = set(only) - set(SHOTS) - set(CLIPS)
+        unknown = set(only) - set(SHOTS) - set(CLIPS) - set(V6)
         if unknown:
-            raise SystemExit(f"not in SHOTS or CLIPS: {sorted(unknown)}")
+            raise SystemExit(f"not a clip or a shot: {sorted(unknown)}")
     else:
         key_art()
-    for name in SHOTS:
+    for name, src in SHOTS.items():
         if only and name not in only:
             continue
-        im = Image.open(SHOT_SRC / f"flurry_fray_{name}.png").convert("RGB")
+        im = Image.open(src).convert("RGB")
         webp(im, IMG / "shots" / f"{name}.webp", 1920, 85)
         webp(im, IMG / "shots" / f"{name}-640.webp", 640, 78)
 
     VID.mkdir(exist_ok=True)
-    for name, src_name in CLIPS.items():
+    for name in [*CLIPS, *V6]:
         if only and name not in only:
             continue
-        src = LOOPS / f"{src_name}.mp4"
+        src = CLIPS[name] if name in CLIPS else clip_source(V6[name])
         # The Steam clips are full range; the web gets limited range BT.709,
         # no audio, moov atom first so it starts at once.
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-an",
